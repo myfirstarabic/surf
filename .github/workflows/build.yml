@@ -1,0 +1,68 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check that the Surf source is in the repo
+        run: |
+          missing=0
+          if [ ! -f AndroidManifest.xml ]; then
+            echo "::error file=AndroidManifest.xml::AndroidManifest.xml is missing - the Surf source has not been pushed yet."
+            missing=1
+          fi
+          if [ ! -d src/com/vidgrab/app ]; then
+            echo "::error::src/com/vidgrab/app is missing - the Surf source has not been pushed yet."
+            missing=1
+          fi
+          if [ ! -d res ]; then
+            echo "::error::res/ is missing - the Surf source has not been pushed yet."
+            missing=1
+          fi
+          exit $missing
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;34.0.0" "platform-tools"
+
+      - name: Build the APK
+        run: |
+          chmod +x build.sh
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" \
+          BT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/34.0.0" \
+          PLAT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/platforms/android-35/android.jar" \
+          JDK="$JAVA_HOME" \
+          P="$GITHUB_WORKSPACE" \
+          ./build.sh
+
+      - name: Show the APK details
+        run: |
+          ls -l Surf-*.apk
+          "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"/build-tools/34.0.0/aapt2 dump badging Surf-*.apk | head -1
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: surf-apk
+          path: Surf-*.apk
+          if-no-files-found: error
