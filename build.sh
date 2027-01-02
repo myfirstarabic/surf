@@ -20,7 +20,7 @@ $BT/aapt2 link -o $B/apk/base.apk \
   -A $P/assets \
   --java $B/gen \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 112 --version-name 0.76.22 \
+  --version-code 113 --version-name 0.76.23 \
   $B/res/resources.zip
 
 echo "[3/7] javac"
@@ -58,6 +58,6 @@ if [ ! -f $KS ]; then
     -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
 fi
 $BT/apksigner sign --ks $KS --ks-pass pass:android --key-pass pass:android \
-  --ks-key-alias androiddebugkey --out $P/Surf-0.76.22.apk $B/apk/aligned.apk
-$BT/apksigner verify --print-certs $P/Surf-0.76.22.apk | head -4
-ls -la $P/Surf-0.76.22.apk
+  --ks-key-alias androiddebugkey --out $P/Surf-0.76.23.apk $B/apk/aligned.apk
+$BT/apksigner verify --print-certs $P/Surf-0.76.23.apk | head -4
+ls -la $P/Surf-0.76.23.apk

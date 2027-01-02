@@ -45,6 +45,16 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-35" "build-tools;34.0.0" "platform-tools"
 
+      - name: Run the pure-logic tests
+        run: |
+          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          PLAT="$SDK_DIR/platforms/android-35/android.jar"
+          mkdir -p /tmp/t
+          javac -encoding UTF-8 -nowarn -cp "$PLAT" -d /tmp/t \
+            src/com/vidgrab/app/Eta.java src/com/vidgrab/app/T.java \
+            src/com/vidgrab/app/Strings.java tests/EtaTest.java
+          java -cp /tmp/t EtaTest
+
       - name: Build the APK
         run: |
           chmod +x build.sh
