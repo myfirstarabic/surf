@@ -37,13 +37,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up the Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
+      # The runner image already carries an Android SDK; the setup-android action breaks on it
+      # (its first step asks for the retired "tools" package), so the SDK is used where it is.
+      - name: Install the SDK packages this build needs
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;34.0.0" "platform-tools"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "SDK_DIR=$SDK_DIR"
+          ls "$SDK_DIR"
+          SDKMAN="$(ls "$SDK_DIR"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+          if [ -z "$SDKMAN" ]; then
+            SDKMAN="$(command -v sdkmanager)"
+          fi
+          echo "sdkmanager: $SDKMAN"
+          yes | "$SDKMAN" --licenses > /dev/null || true
+          "$SDKMAN" "platforms;android-35" "build-tools;34.0.0" "platform-tools"
 
       - name: Run the pure-logic tests
         run: |
