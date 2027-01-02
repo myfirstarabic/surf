@@ -18,12 +18,13 @@ public class EtaTest {
         eq("negative speed", "جاري الحساب", Eta.line(50 * MB, 100 * MB, 0, 0, -5));
 
         // plain file maths
-        eq("half of 100MB at 1MB/s", "باقي 0:50", Eta.line(50 * MB, 100 * MB, 0, 0, MB));
-        eq("10MB left at 1MB/s", "باقي 0:10", Eta.line(90 * MB, 100 * MB, 0, 0, MB));
-        eq("rounds up, never 0:00", "باقي 0:01", Eta.line(99 * MB, 100 * MB, 0, 0, 50 * MB));
+        eq("150s left", "باقي 2:30", Eta.line(50 * MB, 200 * MB, 0, 0, MB));
+        eq("10s left", "باقي أقل من دقيقة", Eta.line(90 * MB, 100 * MB, 0, 0, MB));
+        eq("rounds up, never 0:00", "باقي أقل من دقيقة", Eta.line(99 * MB, 100 * MB, 0, 0, 50 * MB));
         eq("finished", "باقي لحظات", Eta.line(100 * MB, 100 * MB, 0, 0, MB));
-        eq("under a minute", "باقي أقل من دقيقة", Eta.line(0, 30 * MB, 0, 0, MB));
-        eq("over an hour", "باقي 1:01:25", Eta.line(MB, 3600 * MB, 0, 0, MB));
+        eq("half an hour", "باقي 30:00", Eta.line(0, 1800 * MB, 0, 0, MB));
+        eq("over an hour", "باقي 1:06:40", Eta.line(0, 4000 * MB, 0, 0, MB));
+        eq("exactly an hour", "باقي 1:00:00", Eta.line(0, 3600 * MB, 0, 0, MB));
         eq("over a day", "باقي 2 يوم و 3 ساعة",
                 Eta.line(0, (2L * 86400 + 3 * 3600 + 10) * MB, 0, 0, MB));
 
