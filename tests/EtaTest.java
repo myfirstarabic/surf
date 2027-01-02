@@ -1,6 +1,6 @@
-import com.vidgrab.app.Eta;
+package com.vidgrab.app;
 
-/** Off-device check of the download ETA maths. Run: javac -cp <android.jar> ... then java EtaTest. */
+/** Off-device check of the download ETA maths; run from the com.vidgrab.app package. */
 public class EtaTest {
     static int bad;
 

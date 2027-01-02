@@ -59,8 +59,9 @@ jobs:
           mkdir -p /tmp/t
           javac -encoding UTF-8 -nowarn -cp "$PLAT" -d /tmp/t \
             src/com/vidgrab/app/Eta.java src/com/vidgrab/app/T.java \
-            src/com/vidgrab/app/Strings.java tests/EtaTest.java
-          java -cp /tmp/t EtaTest
+            src/com/vidgrab/app/Settings.java src/com/vidgrab/app/Strings.java \
+            tests/EtaTest.java
+          java -cp /tmp/t com.vidgrab.app.EtaTest
 
       - name: Build the APK
         run: |
